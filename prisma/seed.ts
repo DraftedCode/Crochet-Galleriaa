@@ -53,14 +53,10 @@ async function main() {
     throw new Error("Set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 12 characters before seeding.");
   }
 
-  await prisma.product.deleteMany({
-    where: { slug: { notIn: ["crocheted-black-rose", "crocheted-pink-rose"] } },
-  });
-
   const passwordHash = await bcrypt.hash(password, 12);
   await prisma.admin.upsert({
     where: { email },
-    update: { passwordHash, name: "Store Admin" },
+    update: {},
     create: { email, passwordHash, name: "Store Admin" },
   });
 
@@ -68,7 +64,7 @@ async function main() {
   for (const item of collections) {
     const category = await prisma.category.upsert({
       where: { slug: item.name.toLowerCase().replace(/\s+/g, "-") },
-      update: item,
+      update: {},
       create: { ...item, slug: item.name.toLowerCase().replace(/\s+/g, "-") },
     });
     categories.set(category.name, category.id);
@@ -89,21 +85,7 @@ async function main() {
     }
     await prisma.product.upsert({
       where: { slug },
-      update: slug === "crocheted-black-rose" || slug === "crocheted-pink-rose"
-        ? {
-            name,
-            slug,
-            description,
-            price,
-            discountedPrice,
-            image,
-            images,
-            categoryId: categories.get(categoryName)!,
-            stock: 10,
-            isFeatured,
-            isActive: true,
-          }
-        : {},
+      update: {},
       create: {
         name,
         slug,
@@ -121,7 +103,7 @@ async function main() {
 
   await prisma.storeSettings.upsert({
     where: { id: "store" },
-    update: { storeName: "Crochet Galleriaaa" },
+    update: {},
     create: {
       id: "store",
       storeName: "Crochet Galleriaaa",

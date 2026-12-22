@@ -24,7 +24,7 @@ A responsive floral shop built with Next.js, TypeScript, PostgreSQL and Prisma. 
 
 4. Open `http://localhost:3000`. Sign in to the studio at `/admin/login` with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 
-The seed command creates the initial admin account, five collections, ten clearly labeled demo products with sample PKR prices, a crocheted black rose listed at PKR 1,500 (discounted to PKR 1,200) with a four-photo gallery, and the store settings. Running the seed again updates the admin password and leaves existing products intact. Never expose the seed command or admin credentials as a public endpoint.
+The seed command creates the initial admin account, five collections, two starter products, and the store settings. It only creates missing records; running it again preserves existing products, settings, and the admin password. Never expose the seed command or admin credentials as a public endpoint.
 
 ## Environment variables
 
@@ -62,8 +62,8 @@ The production build and database-backed flows require the environment variables
 ## Deploying to Vercel
 
 1. Create a PostgreSQL database (for example, on Neon) and keep its pooled connection URL and direct connection URL private.
-2. Import `DraftedCode/Crochet-Galleriaa` into Vercel. The included `vercel.json` runs `prisma migrate deploy` before each production build.
+2. Import `DraftedCode/Crochet-Galleriaa` into Vercel and select the root Next.js app. The included `vercel.json` runs migrations and the safe, idempotent seed before each production build.
 3. Add `DATABASE_URL`, `DIRECT_URL`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `WHATSAPP_NUMBER`, and `NEXT_PUBLIC_SITE_URL` in the Vercel project's Production environment. Use a unique random session secret and a strong admin password; never commit production values.
-4. Deploy. After the first deployment, run `npm run db:seed` once against the production database to create the initial admin account and starter products. Do not run the seed against a database containing products you want to keep: it removes products other than the two starter roses.
+4. Deploy. The initial deployment creates the database tables, admin account, starter products, and store settings. Later deployments leave existing records and the admin password unchanged.
 
 Cloudinary variables are only needed for studio image uploads. Product images already in `public/products` are included with the site.
