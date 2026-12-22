@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  description     String
+  price           Decimal
+  discountedPrice Decimal?
+  image           String
+  images          Json     @default("[]")
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  stock           Int      @default(0)
+  isFeatured      Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([categoryId, isActive])
+  @@index([isFeatured, isActive])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String
+  image       String
+  createdAt   DateTime  @default(now())
+  products    Product[]
+}
+
+model OrderInquiry {
+  id           String   @id @default(cuid())
+  customerName String
+  phone        String
+  address      String
+  items        Json
+  total        Decimal
+  status       String   @default("NEW")
+  createdAt    DateTime @default(now())
+
+  @@index([status, createdAt])
+}
+
+model StoreSettings {
+  id             String   @id @default("store")
+  storeName      String   @default("Crochet Galleriaaa")
+  whatsappNumber String   @default("")
+  instagramUrl   String   @default("")
+  facebookUrl    String   @default("")
+  contactEmail   String   @default("")
+  logo           String   @default("")
+  description    String   @default("")
+  updatedAt      DateTime @updatedAt
+}
+
+model RateLimitBucket {
+  key         String   @id
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+}
